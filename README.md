@@ -1,67 +1,153 @@
 # NYC Taxi Lakehouse no Databricks
 
-Pipeline de dados em arquitetura medalhao (bronze, prata e ouro) no Databricks, usando as corridas de taxi de Nova York disponibilizadas nativamente no catalogo samples (samples.nyctaxi.trips).
+Projeto de engenharia de dados que implementa uma arquitetura Lakehouse com o padrão Medallion (Bronze, Silver e Gold) no Databricks, utilizando dados reais de corridas de táxi de Nova York.
 
-Projeto em andamento. Este README e preenchido aos poucos, conforme cada fase termina.
+A fonte de dados é a tabela `samples.nyctaxi.trips`, disponibilizada nativamente no catálogo `samples` do Databricks.
+
+**Status:** Em desenvolvimento.
+
+Este README será atualizado gradualmente, acompanhando a evolução de cada etapa do projeto.
 
 ## Fonte de dados
 
-Os dados ja vem no workspace do Databricks, no catalogo samples. Nao ha download nem upload de arquivos: a bronze le direto de samples.nyctaxi.trips.
+O projeto utiliza uma base de dados disponibilizada diretamente no workspace do Databricks, no catálogo `samples`.
 
-## Perguntas que o projeto responde
+**Tabela de origem:** `samples.nyctaxi.trips`
 
-Pergunta 1. Em quais horarios do dia ha mais corridas e qual o valor medio em cada horario?
+Não é necessário realizar download ou upload de arquivos. A camada Bronze acessa diretamente a tabela de origem e armazena os dados em formato Delta Lake.
 
-Pergunta 2. Quais regioes (CEPs) de origem e destino concentram mais corridas?
+## Objetivos e perguntas de análise
 
-Pergunta 3. Qual a relacao entre distancia, duracao e valor da corrida?
+O projeto busca explorar os dados das corridas de táxi para responder às seguintes perguntas:
 
-Pergunta 4. Como a demanda varia entre dias da semana?
+1. **Demanda por horário:** em quais horários do dia ocorrem mais corridas e qual é o valor médio das viagens em cada período?
+2. **Distribuição geográfica:** quais regiões (CEPs) de origem e destino concentram o maior número de corridas?
+3. **Relação entre distância, duração e valor:** como essas variáveis se relacionam e quais padrões podem ser identificados?
+4. **Demanda por dia da semana:** como o volume de corridas varia entre os dias da semana?
+5. **Análise de rotas:** quais são as rotas mais frequentes e quais apresentam os maiores valores médios?
 
-Pergunta 5. Quais sao as rotas mais frequentes e as mais caras?
+## Arquitetura de dados
 
-## Arquitetura
+O pipeline segue a arquitetura Medallion, organizando os dados em três camadas de processamento:
 
-Fonte: samples.nyctaxi.trips -> Bronze -> Prata -> Ouro -> Dashboard e Job.
+` samples.nyctaxi.trips → Bronze → Silver → Gold → Dashboard`
 
-Bronze: copia da tabela de origem em Delta, com data de carga.
+### Bronze – Dados de origem
 
-Prata: tipos corrigidos, calculo de duracao, filtros de qualidade (valores invalidos).
+- Leitura dos dados diretamente da tabela `samples.nyctaxi.trips`.
+- Cópia dos dados para uma tabela Delta.
+- Registro da data e hora de carga dos dados.
+- Preservação dos dados originais para rastreabilidade.
 
-Ouro: tabelas de analise por hora, por dia da semana e por rota.
+### Silver – Dados tratados
 
-Dashboard e Job: graficos no AI/BI Dashboards; o Job roda bronze, prata e ouro em sequencia.
+- Padronização e correção dos tipos de dados.
+- Cálculo da duração das corridas.
+- Aplicação de filtros e regras de qualidade.
+- Remoção ou tratamento de registros com valores inválidos.
 
-## Estrutura do repositorio
+### Gold – Dados analíticos
 
-README.md: vitrine do projeto.
+- Consolidação de indicadores para análise.
+- Criação de tabelas agregadas por horário.
+- Análise de demanda por dia da semana.
+- Consolidação de informações por rota.
+- Preparação dos dados para visualização.
 
-notebooks/: 00_setup.sql, 01_bronze.py, 02_prata.py, 03_ouro.sql.
+### Dashboard e Job
 
-docs/diario-de-bordo.md: o que foi feito, problemas e solucoes.
+- Desenvolvimento de gráficos e indicadores utilizando AI/BI Dashboards.
+- Orquestração das etapas Bronze, Silver e Gold por meio de um Databricks Job.
+- Execução sequencial das etapas do pipeline.
 
-docs/dicionario.md: colunas e regras de cada camada.
+## Estrutura do repositório
 
-docs/imagens/: prints e graficos.
+```text
+nyc-taxi-lakehouse/
+│
+├── README.md
+│
+├── notebooks/
+│   ├── 00_setup.sql
+│   ├── 01_bronze.py
+│   ├── 02_prata.py
+│   └── 03_ouro.sql
+│
+└── docs/
+    ├── diario-de-bordo.md
+    ├── dicionario.md
+    └── imagens/
+```
 
-## Como reproduzir
+**Descrição dos arquivos:**
 
-Passo 1. Crie uma conta no Databricks Free Edition e conecte o GitHub em Settings > Linked accounts.
+- `README.md`: apresentação e documentação geral do projeto.
+- `00_setup.sql`: configuração inicial e criação do schema.
+- `01_bronze.py`: implementação da camada Bronze.
+- `02_prata.py`: implementação da camada Silver.
+- `03_ouro.sql`: implementação da camada Gold.
+- `diario-de-bordo.md`: registro das atividades, desafios encontrados e soluções adotadas.
+- `dicionario.md`: documentação das colunas, tabelas e regras de transformação.
+- `imagens/`: capturas de tela, gráficos e evidências das etapas do projeto.
 
-Passo 2. Em Workspace, crie um Git folder apontando para este repositorio.
+## Como reproduzir o projeto
 
-Passo 3. Rode notebooks/00_setup.sql para criar o schema workspace.nyctaxi.
+### Pré-requisitos
 
-Passo 4. Rode os notebooks 01_bronze, 02_prata e 03_ouro, nessa ordem.
+- Conta no [Databricks Free Edition](https://www.databricks.com/learn/free-edition).
+- Conta no GitHub.
+- Acesso ao catálogo `samples` do Databricks.
 
-## Tecnologias
+### Configuração
 
-Databricks, PySpark, Delta Lake, Unity Catalog, SQL, AI/BI Dashboards.
+**Passo 1 – Criar a conta**
 
-## Desafios e decisoes
+Crie uma conta no Databricks Free Edition e acesse seu workspace.
 
-Em breve: os melhores trechos do diario de bordo.
+**Passo 2 – Conectar ao GitHub**
 
-## Proximos passos
+Configure a integração com o GitHub em `Settings > Linked accounts`.
 
-Em breve.
+**Passo 3 – Clonar o repositório**
+
+No workspace do Databricks, acesse `Workspace` e crie um Git Folder apontando para este repositório.
+
+**Passo 4 – Preparar o ambiente**
+
+Execute o notebook `notebooks/00_setup.sql` para criar o schema `workspace.nyctaxi`.
+
+**Passo 5 – Executar o pipeline**
+
+Execute os notebooks na seguinte ordem:
+
+1. `01_bronze.py`
+2. `02_prata.py`
+3. `03_ouro.sql`
+
+Ao final, as tabelas estarão disponíveis para exploração e construção dos dashboards.
+
+## Tecnologias utilizadas
+
+- **Databricks:** plataforma de processamento e análise de dados.
+- **PySpark:** processamento e transformação de dados em Python.
+- **Delta Lake:** armazenamento e gerenciamento de tabelas Delta.
+- **Unity Catalog:** organização e governança dos dados.
+- **SQL:** consultas e transformações analíticas.
+- **AI/BI Dashboards:** visualização de dados e construção de indicadores.
+- **GitHub:** versionamento e documentação do projeto.
+
+## Desafios e decisões técnicas
+
+Esta seção será preenchida ao longo do desenvolvimento, documentando os principais desafios técnicos, decisões de arquitetura, problemas encontrados e respectivas soluções.
+
+## Próximos passos
+
+- [ ] Finalizar a configuração inicial do ambiente.
+- [ ] Implementar a camada Bronze.
+- [ ] Implementar a camada Silver.
+- [ ] Implementar a camada Gold.
+- [ ] Desenvolver os dashboards analíticos.
+- [ ] Configurar a execução automatizada com Databricks Jobs.
+- [ ] Documentar os resultados e as decisões técnicas.
+
+*Projeto desenvolvido para estudo e prática de Engenharia de Dados, com foco em arquitetura Lakehouse, processamento distribuído e análise de dados utilizando Databricks.*
