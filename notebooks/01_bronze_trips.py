@@ -22,7 +22,6 @@ print(spark.table("workspace.nyctaxi.bronze_trips").count())
 
 # COMMAND ----------
 
-# Databricks notebook source
 # %md
 # # 01 - Camada Bronze
 # Copia os dados de `samples.nyctaxi.trips` para uma tabela Delta própria workspace.nyctaxi.bronze_trips, **sem alterar os valores**,
@@ -61,7 +60,3 @@ print(f"Origem: {qtd_origem:,} | Bronze: {qtd_bronze:,}")
 assert qtd_origem == qtd_bronze, "A contagem da Bronze difere da origem!"
 
 display(spark.table(DESTINO).limit(10))
-
-#  %sql
-# -- Histórico de versões da tabela Delta (time travel)
-#  DESCRIBE HISTORY workspace.nyctaxi.bronze_trips;
