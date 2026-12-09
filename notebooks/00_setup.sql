@@ -9,7 +9,6 @@ SELECT COUNT(*) AS linhas FROM samples.nyctaxi.trips;
 
 -- COMMAND ----------
 
--- Databricks notebook source
 -- MAGIC %md
 -- MAGIC # 00 - Setup do ambiente
 -- MAGIC Cria o schema do projeto no catálogo `workspace` e confere se a tabela de origem está acessível.

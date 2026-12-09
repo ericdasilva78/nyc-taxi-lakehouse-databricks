@@ -4,7 +4,7 @@ Projeto de engenharia de dados que implementa uma arquitetura Lakehouse com o pa
 
 A fonte de dados é a tabela `samples.nyctaxi.trips`, disponibilizada nativamente no catálogo `samples` do Databricks.
 
-**Status:** Em desenvolvimento.
+**Status:** Em desenvolvimento. Camadas Bronze, Silver e Gold implementadas; faltam o dashboard AI/BI e o Job de orquestração.
 
 Este README será atualizado gradualmente, acompanhando a evolução de cada etapa do projeto.
 
@@ -45,6 +45,9 @@ O pipeline segue a arquitetura Medallion, organizando os dados em três camadas 
 - Cálculo da duração das corridas.
 - Aplicação de filtros e regras de qualidade.
 - Remoção ou tratamento de registros com valores inválidos.
+- Criação de colunas calculadas: distância em km, período do dia, dia da semana, rota, velocidade média e valor por milha e por km.
+- Regras de qualidade: campos obrigatórios, desembarque após o embarque, duração de 1 a 180 minutos, distância de 0,1 a 100 milhas, tarifa de US$ 2,50 a US$ 500 e velocidade média de até 80 mph.
+- Saída: tabela `workspace.nyctaxi.silver_trips`.
 
 ### Gold – Dados analíticos
 
@@ -53,6 +56,7 @@ O pipeline segue a arquitetura Medallion, organizando os dados em três camadas 
 - Análise de demanda por dia da semana.
 - Consolidação de informações por rota.
 - Preparação dos dados para visualização.
+- Tabelas geradas: `gold_demanda_por_horario`, `gold_demanda_por_dia_semana`, `gold_distribuicao_geografica`, `gold_rotas`, `gold_correlacoes`, `gold_faixas_distancia_milhas` e `gold_faixas_distancia_km`.
 
 ### Dashboard e Job
 
@@ -69,9 +73,9 @@ nyc-taxi-lakehouse/
 │
 ├── notebooks/
 │   ├── 00_setup.sql
-│   ├── 01_bronze.py
-│   ├── 02_prata.py
-│   └── 03_ouro.sql
+│   ├── 01_bronze_trips.py
+│   ├── 02_prata_trips.ipynb
+│   └── 03_ouro_trips.ipynb
 │
 └── docs/
     ├── diario-de-bordo.md
@@ -83,9 +87,9 @@ nyc-taxi-lakehouse/
 
 - `README.md`: apresentação e documentação geral do projeto.
 - `00_setup.sql`: configuração inicial e criação do schema.
-- `01_bronze.py`: implementação da camada Bronze.
-- `02_prata.py`: implementação da camada Silver.
-- `03_ouro.sql`: implementação da camada Gold.
+- `01_bronze_trips.py`: implementação da camada Bronze.
+- `02_prata_trips.ipynb`: implementação da camada Silver.
+- `03_ouro_trips.ipynb`: implementação da camada Gold.
 - `diario-de-bordo.md`: registro das atividades, desafios encontrados e soluções adotadas.
 - `dicionario.md`: documentação das colunas, tabelas e regras de transformação.
 - `imagens/`: capturas de tela, gráficos e evidências das etapas do projeto.
@@ -95,7 +99,7 @@ nyc-taxi-lakehouse/
 ### Pré-requisitos
 
 - Conta no [Databricks Free Edition](https://www.databricks.com/learn/free-edition).
-- Conta no GitHub.
+- Conta no GitHub (https://github.com/ericdasilva78/nyc-taxi-lakehouse-databricks/).
 - Acesso ao catálogo `samples` do Databricks.
 
 ### Configuração
@@ -120,9 +124,9 @@ Execute o notebook `notebooks/00_setup.sql` para criar o schema `workspace.nycta
 
 Execute os notebooks na seguinte ordem:
 
-1. `01_bronze.py`
-2. `02_prata.py`
-3. `03_ouro.sql`
+1. `01_bronze_trips.py`
+2. `02_prata_trips.ipynb`
+3. `03_ouro_trips.ipynb`
 
 Ao final, as tabelas estarão disponíveis para exploração e construção dos dashboards.
 
@@ -138,14 +142,18 @@ Ao final, as tabelas estarão disponíveis para exploração e construção dos 
 
 ## Desafios e decisões técnicas
 
-Esta seção será preenchida ao longo do desenvolvimento, documentando os principais desafios técnicos, decisões de arquitetura, problemas encontrados e respectivas soluções.
+Esta seção registra as principais decisões técnicas do projeto.
+
+- **Milhas e quilômetros:** os dados de origem usam milhas. Na Silver foi criada a coluna `distancia_km` (milhas × 1,609344) e, na Gold, as faixas de distância foram entregues nas duas unidades (`gold_faixas_distancia_milhas` e `gold_faixas_distancia_km`), padronizando a unidade para leitura em quilômetros.
+- **Regras de qualidade na Silver:** cada regra gera uma coluna booleana, o que permite medir quantos registros cada uma reprova antes do filtro final.
+- **Execução:** os notebooks em Python precisam rodar em computação serverless ou em um cluster, pois um SQL warehouse executa apenas células SQL.
 
 ## Próximos passos
 
-- [ ] Finalizar a configuração inicial do ambiente.
-- [ ] Implementar a camada Bronze.
-- [ ] Implementar a camada Silver.
-- [ ] Implementar a camada Gold.
+- [x] Finalizar a configuração inicial do ambiente.
+- [x] Implementar a camada Bronze.
+- [x] Implementar a camada Silver.
+- [x] Implementar a camada Gold.
 - [ ] Desenvolver os dashboards analíticos.
 - [ ] Configurar a execução automatizada com Databricks Jobs.
 - [ ] Documentar os resultados e as decisões técnicas.
